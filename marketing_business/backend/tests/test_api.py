@@ -24,6 +24,8 @@ def test_health_and_catalog():
 def test_inquiry_lifecycle(tmp_path: Path, monkeypatch):
     test_db = tmp_path / "test_inquiries.db"
     monkeypatch.setattr(settings, "DATABASE_PATH", test_db)
+    monkeypatch.setattr(settings, "SMTP_USER", "")
+    monkeypatch.setattr(settings, "SMTP_PASSWORD", "")
     init_db(test_db)
 
     payload = {
@@ -79,3 +81,77 @@ def test_vercel_serverless_defaults(monkeypatch, tmp_path: Path):
     res = client.get("/api/inquiries")
     assert res.status_code == 200
     assert res.json() == {"inquiries": []}
+
+
+def test_inquiry_dispatches_smtp_email(tmp_path: Path, monkeypatch):
+    import smtplib
+
+    test_db = tmp_path / "smtp_inquiries.db"
+    monkeypatch.setattr(settings, "DATABASE_PATH", test_db)
+    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setattr(settings, "SMTP_PORT", 587)
+    monkeypatch.setattr(settings, "SMTP_USER", "sender@example.com")
+    monkeypatch.setattr(settings, "SMTP_PASSWORD", "app-password")
+    monkeypatch.setattr(settings, "CONTACT_RECEIVER_EMAIL", "receiver@example.com")
+    init_db(test_db)
+
+    captured = {}
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout=None):
+            captured["host"] = host
+            captured["port"] = port
+            captured["timeout"] = timeout
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+        def starttls(self):
+            captured["starttls"] = True
+
+        def login(self, user, password):
+            captured["login"] = (user, password)
+
+        def sendmail(self, from_addr, to_addr, message):
+            captured["from"] = from_addr
+            captured["to"] = to_addr
+            captured["message"] = message
+
+    monkeypatch.setattr(smtplib, "SMTP", FakeSMTP)
+
+    payload = {
+        "name": "Alex Rivera",
+        "email": "alex@company.example",
+        "company": "Hill Country Dental",
+        "website": "https://hillcountrydental.example",
+        "selected_tier": "growth",
+        "billing_cycle": "monthly",
+        "services": ["High-Converting Websites"],
+        "monthly_ad_budget": "$1,500 – $3,000 / mo",
+        "preferred_language": "English",
+        "message": "We want a faster website and better Google Ads tracking.",
+    }
+
+    with TestClient(app) as client:
+        res = client.post("/api/inquiries", json=payload)
+        assert res.status_code == 201
+
+    assert captured["host"] == "smtp.gmail.com"
+    assert captured["port"] == 587
+    assert captured["starttls"] is True
+    assert captured["login"] == ("sender@example.com", "app-password")
+    assert captured["from"] == "sender@example.com"
+    assert captured["to"] == "receiver@example.com"
+    from email import message_from_string
+    from email.header import decode_header
+
+    parsed = message_from_string(captured["message"])
+    decoded_subject = "".join(
+        part.decode(enc or "utf-8") if isinstance(part, bytes) else part
+        for part, enc in decode_header(parsed["Subject"])
+    )
+    assert parsed["Reply-To"] == "alex@company.example"
+    assert "[Parra Digital] New Inquiry" in decoded_subject
