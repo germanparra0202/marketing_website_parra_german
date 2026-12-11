@@ -19,6 +19,10 @@ export const UI_COPY = {
       switchLanguageLabel: 'Traducir el sitio a español',
       switchLanguageButton: 'Español',
       switchLanguageTargetLang: 'es',
+      switchToDarkLabel: 'Switch to night mode',
+      switchToLightLabel: 'Switch to light mode',
+      darkModeButton: 'Night',
+      lightModeButton: 'Light',
     },
     hero: {
       locationBadge: 'Austin, TX · Monterrey, MX',
@@ -209,6 +213,10 @@ export const UI_COPY = {
       switchLanguageLabel: 'Switch site language to English',
       switchLanguageButton: 'English',
       switchLanguageTargetLang: 'en',
+      switchToDarkLabel: 'Cambiar a modo noche',
+      switchToLightLabel: 'Cambiar a modo claro',
+      darkModeButton: 'Noche',
+      lightModeButton: 'Claro',
     },
     hero: {
       locationBadge: 'Austin, TX · Monterrey, MX',

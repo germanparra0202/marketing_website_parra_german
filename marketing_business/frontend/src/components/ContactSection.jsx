@@ -269,7 +269,7 @@ export default function ContactSection({
                   {status === 'error' && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"
+                      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-danger-bg border border-danger-border text-danger-text text-sm"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{errorMessage}</span>
@@ -301,7 +301,7 @@ export default function ContactSection({
                       />
                       <span
                         id="name-error"
-                        className={`field-error text-xs text-red-700 mt-1 ${
+                        className={`field-error text-xs text-danger mt-1 ${
                           fieldInvalid.name ? '!block' : ''
                         }`}
                       >
@@ -332,7 +332,7 @@ export default function ContactSection({
                       />
                       <span
                         id="email-error"
-                        className={`field-error text-xs text-red-700 mt-1 ${
+                        className={`field-error text-xs text-danger mt-1 ${
                           fieldInvalid.email ? '!block' : ''
                         }`}
                       >
@@ -578,7 +578,7 @@ export default function ContactSection({
                     />
                     <span
                       id="message-error"
-                      className={`field-error text-xs text-red-700 mt-1 ${
+                      className={`field-error text-xs text-danger mt-1 ${
                         fieldInvalid.message ? '!block' : ''
                       }`}
                     >
@@ -589,7 +589,7 @@ export default function ContactSection({
                   <button
                     type="submit"
                     disabled={status === 'loading'}
-                    className="w-full py-3 px-5 rounded-lg bg-accent hover:bg-accent-dark disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
+                    className="w-full py-3 px-5 rounded-lg bg-accent hover:bg-accent-dark disabled:opacity-60 text-on-accent text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     {status === 'loading' ? (
                       <span>{copy.submitting}</span>

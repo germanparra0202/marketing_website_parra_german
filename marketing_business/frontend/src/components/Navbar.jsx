@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
-import { Globe, Menu, X } from 'lucide-react';
+import { Globe, Menu, Moon, Sun, X } from 'lucide-react';
 
-export default function Navbar({ brandName = 'Parra Digital', copy, onToggleLang }) {
+export default function Navbar({
+  brandName = 'Parra Digital',
+  copy,
+  isDark = false,
+  onToggleLang,
+  onToggleTheme,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -30,7 +36,22 @@ export default function Navbar({ brandName = 'Parra Digital', copy, onToggleLang
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-pressed={isDark}
+            aria-label={isDark ? copy.switchToLightLabel : copy.switchToDarkLabel}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg bg-surface border border-hairline text-ink hover:border-accent hover:text-accent transition-colors"
+          >
+            {isDark ? (
+              <Sun aria-hidden="true" className="w-4 h-4 text-accent" />
+            ) : (
+              <Moon aria-hidden="true" className="w-4 h-4 text-accent" />
+            )}
+            <span>{isDark ? copy.lightModeButton : copy.darkModeButton}</span>
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}
@@ -43,13 +64,27 @@ export default function Navbar({ brandName = 'Parra Digital', copy, onToggleLang
 
           <a
             href="#contact"
-            className="px-4 py-2 text-sm font-medium rounded-lg bg-ink text-white hover:bg-accent transition-colors"
+            className="px-4 py-2 text-sm font-medium rounded-lg bg-ink text-on-ink hover:bg-accent hover:text-on-accent transition-colors"
           >
             {copy.bookCall}
           </a>
         </div>
 
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-pressed={isDark}
+            aria-label={isDark ? copy.switchToLightLabel : copy.switchToDarkLabel}
+            className="p-2 rounded-lg bg-surface border border-hairline text-ink hover:border-accent hover:text-accent transition-colors"
+          >
+            {isDark ? (
+              <Sun aria-hidden="true" className="w-4 h-4 text-accent" />
+            ) : (
+              <Moon aria-hidden="true" className="w-4 h-4 text-accent" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}
@@ -91,7 +126,7 @@ export default function Navbar({ brandName = 'Parra Digital', copy, onToggleLang
             <a
               href="#contact"
               onClick={() => setMobileOpen(false)}
-              className="block w-full text-center px-4 py-2.5 text-sm font-medium rounded-lg bg-ink text-white hover:bg-accent transition-colors"
+              className="block w-full text-center px-4 py-2.5 text-sm font-medium rounded-lg bg-ink text-on-ink hover:bg-accent hover:text-on-accent transition-colors"
             >
               {copy.bookCall}
             </a>

@@ -60,7 +60,7 @@ export default function Pricing({
                 aria-pressed={!isMxn}
                 onClick={() => onCurrencyChange('USD')}
                 className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                  !isMxn ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'
+                  !isMxn ? 'bg-ink text-on-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {copy.currencyUsdLabel}
@@ -70,7 +70,7 @@ export default function Pricing({
                 aria-pressed={isMxn}
                 onClick={() => onCurrencyChange('MXN')}
                 className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                  isMxn ? 'bg-accent text-white' : 'text-ink-muted hover:text-ink'
+                  isMxn ? 'bg-accent text-on-accent' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {copy.currencyMxnLabel}
@@ -88,7 +88,7 @@ export default function Pricing({
                 onClick={() => onBillingChange('monthly')}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   !isQuarterly
-                    ? 'bg-ink text-white'
+                    ? 'bg-ink text-on-ink'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -100,7 +100,7 @@ export default function Pricing({
                 onClick={() => onBillingChange('quarterly')}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   isQuarterly
-                    ? 'bg-ink text-white'
+                    ? 'bg-ink text-on-ink'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
@@ -108,7 +108,7 @@ export default function Pricing({
                 <span
                   className={`text-[11px] px-1.5 py-0.5 rounded ${
                     isQuarterly
-                      ? 'bg-white/15 text-white'
+                      ? 'bg-on-ink/15 text-on-ink'
                       : 'bg-accent-soft text-accent'
                   }`}
                 >
@@ -150,7 +150,7 @@ export default function Pricing({
                     <span
                       className={`inline-block whitespace-nowrap text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                         tier.recommended
-                          ? 'bg-accent text-white'
+                          ? 'bg-accent text-on-accent'
                           : 'bg-subtle text-ink-muted'
                       }`}
                     >
@@ -215,8 +215,8 @@ export default function Pricing({
                     }
                     className={`w-full py-3 px-4 rounded-lg text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors ${
                       tier.recommended
-                        ? 'bg-accent hover:bg-accent-dark text-white'
-                        : 'bg-ink hover:bg-accent text-white'
+                        ? 'bg-accent hover:bg-accent-dark text-on-accent'
+                        : 'bg-ink text-on-ink hover:bg-accent hover:text-on-accent'
                     }`}
                   >
                     <span>{tier.cta_label}</span>

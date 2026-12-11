@@ -32,7 +32,7 @@ export default function Hero({ copy, onRequestAudit }) {
             <div className="flex flex-wrap items-center gap-3.5 mb-8">
               <a
                 href="#pricing"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-accent hover:bg-accent-dark text-white text-sm font-medium transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-accent hover:bg-accent-dark text-on-accent text-sm font-medium transition-colors"
               >
                 <span>{copy.primaryCta}</span>
                 <ArrowRight className="w-4 h-4" />

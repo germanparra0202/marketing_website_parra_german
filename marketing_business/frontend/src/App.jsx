@@ -12,6 +12,7 @@ import { FALLBACK_CATALOG_BY_LANG } from './data/fallbackCatalog.js';
 import { UI_COPY } from './data/translations.js';
 
 const LANG_STORAGE_KEY = 'parra-digital-lang';
+const THEME_STORAGE_KEY = 'color-scheme';
 
 function getInitialLang() {
   try {
@@ -21,6 +22,35 @@ function getInitialLang() {
     // Ignore storage access errors in restricted browsing contexts
   }
   return 'en';
+}
+
+function getInitialThemeOverride() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return null;
+}
+
+function getSystemPrefersDark() {
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function applyThemeToDocument(override) {
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (override === 'light' || override === 'dark') {
+    if (meta) meta.setAttribute('content', override);
+    document.documentElement.dataset.theme = override;
+  } else {
+    if (meta) meta.setAttribute('content', 'light dark');
+    delete document.documentElement.dataset.theme;
+  }
 }
 
 function getCountryQueryParam() {
@@ -35,6 +65,8 @@ function getCountryQueryParam() {
 
 export default function App() {
   const [lang, setLang] = useState(getInitialLang);
+  const [themeOverride, setThemeOverride] = useState(getInitialThemeOverride);
+  const [systemDark, setSystemDark] = useState(getSystemPrefersDark);
   const [catalogsByLang, setCatalogsByLang] = useState(FALLBACK_CATALOG_BY_LANG);
   const [isMexicoVisitor, setIsMexicoVisitor] = useState(
     () => getCountryQueryParam() === 'MX'
@@ -49,9 +81,36 @@ export default function App() {
     'websites',
   ]);
 
+  const isDark = themeOverride ? themeOverride === 'dark' : systemDark;
   const catalog = catalogsByLang[lang] || FALLBACK_CATALOG_BY_LANG.en;
   const copy = UI_COPY[lang] || UI_COPY.en;
   const currency = currencyOverride ?? (lang === 'es' && isMexicoVisitor ? 'MXN' : 'USD');
+
+  useEffect(() => {
+    applyThemeToDocument(themeOverride);
+  }, [themeOverride]);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleMediaChange = (event) => {
+      setSystemDark(event.matches);
+    };
+    const handleStorageChange = (event) => {
+      if (event.key !== THEME_STORAGE_KEY) return;
+      const next =
+        event.newValue === 'light' || event.newValue === 'dark'
+          ? event.newValue
+          : null;
+      setThemeOverride(next);
+    };
+    mq.addEventListener('change', handleMediaChange);
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      mq.removeEventListener('change', handleMediaChange);
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -101,6 +160,26 @@ export default function App() {
     setLang((prev) => (prev === 'en' ? 'es' : 'en'));
   };
 
+  const handleToggleTheme = () => {
+    const target = isDark ? 'light' : 'dark';
+    const currentSystem = getSystemPrefersDark() ? 'dark' : 'light';
+    if (target === currentSystem) {
+      setThemeOverride(null);
+      try {
+        window.localStorage.removeItem(THEME_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    } else {
+      setThemeOverride(target);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, target);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
   const scrollToContact = () => {
     const el = document.getElementById('contact');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -138,7 +217,9 @@ export default function App() {
       <Navbar
         brandName={catalog.profile.brand_name}
         copy={copy.navbar}
+        isDark={isDark}
         onToggleLang={handleToggleLang}
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="flex-1">

@@ -3,10 +3,91 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Light palette (default) */
+    --color-canvas: 250 250 248;
+    --color-surface: 255 255 255;
+    --color-subtle: 243 242 238;
+    --color-hairline: 230 228 221;
+    --color-ink: 20 20 19;
+    --color-ink-muted: 87 86 82;
+    --color-ink-soft: 118 116 110;
+    --color-on-ink: 255 255 255;
+    --color-accent: 15 76 92;
+    --color-accent-dark: 11 59 72;
+    --color-accent-soft: 237 245 245;
+    --color-accent-border: 201 223 223;
+    --color-on-accent: 255 255 255;
+    --color-danger: 185 28 28;
+    --color-danger-bg: 254 242 242;
+    --color-danger-border: 254 202 202;
+    --color-danger-text: 153 27 27;
+    --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 4px 16px rgba(20, 20, 19, 0.03);
+    --shadow-featured: 0 2px 6px rgba(15, 76, 92, 0.07), 0 12px 28px rgba(15, 76, 92, 0.08);
+  }
+
+  /* Follow OS dark preference unless pinned to light */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']):not(:has(> head > meta[name='color-scheme'][content='light'])) {
+      --color-canvas: 14 15 15;
+      --color-surface: 22 24 25;
+      --color-subtle: 30 33 34;
+      --color-hairline: 46 50 52;
+      --color-ink: 243 242 238;
+      --color-ink-muted: 179 180 175;
+      --color-ink-soft: 142 145 140;
+      --color-on-ink: 14 15 15;
+      --color-accent: 56 178 196;
+      --color-accent-dark: 84 198 214;
+      --color-accent-soft: 18 45 52;
+      --color-accent-border: 31 79 91;
+      --color-on-accent: 8 27 32;
+      --color-danger: 248 113 113;
+      --color-danger-bg: 48 20 22;
+      --color-danger-border: 110 38 42;
+      --color-danger-text: 254 202 202;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-featured: 0 2px 8px rgba(56, 178, 196, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  /* Explicit Night / Dark override */
+  :root[data-theme='dark'],
+  :root:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+    --color-canvas: 14 15 15;
+    --color-surface: 22 24 25;
+    --color-subtle: 30 33 34;
+    --color-hairline: 46 50 52;
+    --color-ink: 243 242 238;
+    --color-ink-muted: 179 180 175;
+    --color-ink-soft: 142 145 140;
+    --color-on-ink: 14 15 15;
+    --color-accent: 56 178 196;
+    --color-accent-dark: 84 198 214;
+    --color-accent-soft: 18 45 52;
+    --color-accent-border: 31 79 91;
+    --color-on-accent: 8 27 32;
+    --color-danger: 248 113 113;
+    --color-danger-bg: 48 20 22;
+    --color-danger-border: 110 38 42;
+    --color-danger-text: 254 202 202;
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.28);
+    --shadow-featured: 0 2px 8px rgba(56, 178, 196, 0.14), 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Explicit Light override */
+  :root[data-theme='light'],
+  :root:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
   html {
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
-    color-scheme: light;
+    accent-color: rgb(var(--color-accent));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -41,7 +122,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0f4c5c;
+    outline: 2px solid rgb(var(--color-accent));
     outline-offset: 2px;
   }
 }
@@ -81,7 +162,7 @@
 
 /* Accessible validation styling using :user-invalid */
 .field-input:user-invalid {
-  border-color: #b91c1c;
+  border-color: rgb(var(--color-danger));
 }
 
 .field-input:user-invalid + .field-error {
