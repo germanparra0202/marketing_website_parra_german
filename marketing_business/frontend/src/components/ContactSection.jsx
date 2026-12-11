@@ -13,6 +13,7 @@ import {
 
 export default function ContactSection({
   lang,
+  currency = 'USD',
   copy,
   profile,
   tiers,
@@ -25,13 +26,15 @@ export default function ContactSection({
   onTierChange,
   onBillingChange,
 }) {
+  const isMxn = currency === 'MXN';
+  const activeBudgetOptions = isMxn ? copy.mxnBudgetOptions : copy.budgetOptions;
   const userTouchedPrefLangRef = useRef(false);
+  const [budgetIndex, setBudgetIndex] = useState(2);
   const [form, setForm] = useState({
     name: '',
     email: '',
     company: '',
     website: '',
-    monthly_ad_budget: '$1,500 – $3,000 / mo',
     preferred_language: lang === 'es' ? 'Español' : 'English',
     message: '',
   });
@@ -99,6 +102,9 @@ export default function ContactSection({
       .filter((svc) => selectedServiceIds.includes(svc.id))
       .map((svc) => svc.title);
 
+    const selectedBudgetValue =
+      activeBudgetOptions[budgetIndex]?.value || activeBudgetOptions[0]?.value || '';
+
     setStatus('loading');
     try {
       const res = await fetch('/api/inquiries', {
@@ -106,6 +112,8 @@ export default function ContactSection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          monthly_ad_budget: selectedBudgetValue,
+          currency,
           selected_tier: selectedTier,
           billing_cycle: billingCycle,
           services: selectedServiceTitles,
@@ -123,12 +131,12 @@ export default function ContactSection({
       setResponseInfo(data);
       setStatus('success');
       userTouchedPrefLangRef.current = false;
+      setBudgetIndex(2);
       setForm({
         name: '',
         email: '',
         company: '',
         website: '',
-        monthly_ad_budget: '$1,500 – $3,000 / mo',
         preferred_language: lang === 'es' ? 'Español' : 'English',
         message: '',
       });
@@ -398,17 +406,23 @@ export default function ContactSection({
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
                           <optgroup label={copy.retainersGroup}>
-                            {tiers.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.name} (${t.monthly_price.toLocaleString()}
-                                {copy.perMonthShort})
-                              </option>
-                            ))}
+                            {tiers.map((t) => {
+                              const displayMonthly = isMxn
+                                ? t.mxn_monthly_price ?? Math.round(t.monthly_price * 8)
+                                : t.monthly_price;
+                              return (
+                                <option key={t.id} value={t.id}>
+                                  {t.name} (${displayMonthly.toLocaleString()}
+                                  {isMxn ? ' MXN' : ''}
+                                  {copy.perMonthShort})
+                                </option>
+                              );
+                            })}
                           </optgroup>
                           <optgroup label={copy.oneTimeGroup}>
                             {oneTimePackages.map((p) => (
                               <option key={p.id} value={p.id}>
-                                {p.name} ({p.price})
+                                {p.name} ({isMxn ? p.mxn_price || p.price : p.price})
                               </option>
                             ))}
                           </optgroup>
@@ -432,12 +446,12 @@ export default function ContactSection({
                         <select
                           id="inquiry-budget"
                           name="monthly_ad_budget"
-                          value={form.monthly_ad_budget}
-                          onChange={handleFieldChange}
+                          value={budgetIndex}
+                          onChange={(e) => setBudgetIndex(Number(e.target.value))}
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
-                          {copy.budgetOptions.map((opt) => (
-                            <option key={opt.value} value={opt.value}>
+                          {activeBudgetOptions.map((opt, idx) => (
+                            <option key={opt.value} value={idx}>
                               {opt.label}
                             </option>
                           ))}

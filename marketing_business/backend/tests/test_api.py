@@ -20,13 +20,28 @@ def test_health_and_catalog():
         assert len(body["one_time_packages"]) == 3
         assert body["profile"]["founder_name"] == "German Parra"
 
-        catalog_es = client.get("/api/catalog?lang=es")
+        catalog_es = client.get(
+            "/api/catalog?lang=es",
+            headers={"x-vercel-ip-country": "MX"},
+        )
         assert catalog_es.status_code == 200
         body_es = catalog_es.json()
         assert len(body_es["services"]) == 6
         assert len(body_es["pricing_tiers"]) == 3
         assert body_es["services"][0]["title"] == "Publicidad en Google y Redes"
         assert body_es["pricing_tiers"][1]["name"] == "Crecimiento"
+        assert body_es["geo"] == {"country": "MX", "is_mexico": True}
+        assert body_es["pricing_tiers"][0]["mxn_monthly_price"] == 10000
+        assert body_es["pricing_tiers"][1]["mxn_monthly_price"] == 20800
+        assert body_es["pricing_tiers"][2]["mxn_monthly_price"] == 38400
+        assert body_es["one_time_packages"][0]["mxn_price"] == "$19,200 MXN"
+
+        catalog_us = client.get(
+            "/api/catalog?lang=es",
+            headers={"x-vercel-ip-country": "US"},
+        )
+        assert catalog_us.status_code == 200
+        assert catalog_us.json()["geo"] == {"country": "US", "is_mexico": False}
 
 
 def test_inquiry_lifecycle(tmp_path: Path, monkeypatch):

@@ -40,6 +40,7 @@ def _send_inquiry_email(record: dict) -> bool:
             f"Company: {record.get('company') or 'N/A'}\n"
             f"Website: {record.get('website') or 'N/A'}\n"
             f"Selected Tier: {record['selected_tier']} ({record['billing_cycle']})\n"
+            f"Currency: {record.get('currency') or 'USD'}\n"
             f"Services: {', '.join(record.get('services') or []) or 'General'}\n"
             f"Ad Budget: {record.get('monthly_ad_budget') or 'Unspecified'}\n"
             f"Language: {record['preferred_language']}\n\n"

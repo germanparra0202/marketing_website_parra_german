@@ -1,23 +1,30 @@
 import React from 'react';
 import { Check, ArrowRight, ShieldCheck } from 'lucide-react';
 
-function formatPrice(amount) {
-  return new Intl.NumberFormat('en-US', {
+function formatMoney(amount, currency, includeCode = false) {
+  const formatted = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
   }).format(amount);
+  if (currency === 'MXN' && includeCode) {
+    return `${formatted} MXN`;
+  }
+  return formatted;
 }
 
 export default function Pricing({
   tiers,
   oneTimePackages,
   billingCycle,
+  currency = 'USD',
   copy,
   onBillingChange,
+  onCurrencyChange,
   onSelectTier,
 }) {
   const isQuarterly = billingCycle === 'quarterly';
+  const isMxn = currency === 'MXN';
 
   return (
     <section
@@ -25,8 +32,8 @@ export default function Pricing({
       className="py-20 sm:py-24 bg-subtle/60 border-y border-hairline"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        {/* Header + Billing Toggle */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        {/* Header + Billing & Currency Toggles */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
               {copy.eyebrow}
@@ -35,56 +42,98 @@ export default function Pricing({
               {copy.heading}
             </h2>
             <p className="text-base text-ink-muted">{copy.subheading}</p>
+            {isMxn && (
+              <p className="text-xs font-medium text-accent mt-2.5">
+                {copy.mexicoPricingNotice}
+              </p>
+            )}
           </div>
 
-          <div
-            role="group"
-            aria-label={copy.billingGroupLabel}
-            className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline self-start md:self-auto"
-          >
-            <button
-              type="button"
-              aria-pressed={!isQuarterly}
-              onClick={() => onBillingChange('monthly')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                !isQuarterly
-                  ? 'bg-ink text-white'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
+          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+            <div
+              role="group"
+              aria-label={copy.currencyGroupLabel}
+              className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline"
             >
-              {copy.monthly}
-            </button>
-            <button
-              type="button"
-              aria-pressed={isQuarterly}
-              onClick={() => onBillingChange('quarterly')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
-                isQuarterly
-                  ? 'bg-ink text-white'
-                  : 'text-ink-muted hover:text-ink'
-              }`}
-            >
-              <span>{copy.quarterly}</span>
-              <span
-                className={`text-[11px] px-1.5 py-0.5 rounded ${
-                  isQuarterly
-                    ? 'bg-white/15 text-white'
-                    : 'bg-accent-soft text-accent'
+              <button
+                type="button"
+                aria-pressed={!isMxn}
+                onClick={() => onCurrencyChange('USD')}
+                className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  !isMxn ? 'bg-ink text-white' : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                {copy.saveBadge}
-              </span>
-            </button>
+                {copy.currencyUsdLabel}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isMxn}
+                onClick={() => onCurrencyChange('MXN')}
+                className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isMxn ? 'bg-accent text-white' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {copy.currencyMxnLabel}
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label={copy.billingGroupLabel}
+              className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline"
+            >
+              <button
+                type="button"
+                aria-pressed={!isQuarterly}
+                onClick={() => onBillingChange('monthly')}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  !isQuarterly
+                    ? 'bg-ink text-white'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {copy.monthly}
+              </button>
+              <button
+                type="button"
+                aria-pressed={isQuarterly}
+                onClick={() => onBillingChange('quarterly')}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                  isQuarterly
+                    ? 'bg-ink text-white'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <span>{copy.quarterly}</span>
+                <span
+                  className={`text-[11px] px-1.5 py-0.5 rounded ${
+                    isQuarterly
+                      ? 'bg-white/15 text-white'
+                      : 'bg-accent-soft text-accent'
+                  }`}
+                >
+                  {copy.saveBadge}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* 3 Retainer Cards using Subgrid on desktop */}
         <div className="pricing-grid grid grid-cols-1 gap-6">
           {tiers.map((tier) => {
-            const activePrice = isQuarterly
-              ? tier.quarterly_monthly_price
+            const monthlyBase = isMxn
+              ? tier.mxn_monthly_price ?? Math.round(tier.monthly_price * 8)
               : tier.monthly_price;
-            const monthlySavings = tier.monthly_price - tier.quarterly_monthly_price;
+            const quarterlyBase = isMxn
+              ? tier.mxn_quarterly_monthly_price ??
+                Math.round(tier.quarterly_monthly_price * 8)
+              : tier.quarterly_monthly_price;
+            const activePrice = isQuarterly ? quarterlyBase : monthlyBase;
+            const monthlySavings = monthlyBase - quarterlyBase;
+            const spendCap = isMxn
+              ? tier.mxn_ad_spend_cap || tier.ad_spend_cap
+              : tier.ad_spend_cap;
 
             return (
               <div
@@ -119,27 +168,29 @@ export default function Pricing({
 
                 {/* Row 2: Price */}
                 <div className="py-5 border-y border-hairline">
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-4xl font-extrabold text-ink font-display tabular-nums">
-                      {formatPrice(activePrice)}
+                      {formatMoney(activePrice, currency)}
                     </span>
                     <span className="text-sm text-ink-soft font-medium">
-                      {copy.perMonth}
+                      {isMxn ? `MXN ${copy.perMonth}` : copy.perMonth}
                     </span>
                   </div>
                   <p className="text-xs text-ink-soft mt-1.5 tabular-nums">
                     {isQuarterly
                       ? copy.quarterlyNote(
-                          formatPrice(activePrice * 3),
-                          formatPrice(monthlySavings)
+                          formatMoney(activePrice * 3, currency, isMxn),
+                          formatMoney(monthlySavings, currency, isMxn)
                         )
-                      : copy.monthlyNote(formatPrice(tier.quarterly_monthly_price))}
+                      : copy.monthlyNote(
+                          formatMoney(quarterlyBase, currency, isMxn)
+                        )}
                   </p>
                 </div>
 
                 {/* Row 3: Spend cap strip */}
                 <div className="py-3.5 border-b border-hairline">
-                  <p className="text-xs font-medium text-ink">{tier.ad_spend_cap}</p>
+                  <p className="text-xs font-medium text-ink">{spendCap}</p>
                 </div>
 
                 {/* Row 4: Features */}
@@ -197,8 +248,8 @@ export default function Pricing({
                 <div>
                   <div className="flex items-baseline justify-between gap-2 mb-1.5">
                     <h4 className="text-sm font-bold text-ink">{pkg.name}</h4>
-                    <span className="text-sm font-bold text-accent tabular-nums">
-                      {pkg.price}
+                    <span className="text-sm font-bold text-accent tabular-nums whitespace-nowrap">
+                      {isMxn ? pkg.mxn_price || pkg.price : pkg.price}
                     </span>
                   </div>
                   <p className="text-[11px] font-medium text-ink-soft mb-2">

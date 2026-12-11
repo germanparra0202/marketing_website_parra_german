@@ -23,9 +23,23 @@ function getInitialLang() {
   return 'en';
 }
 
+function getCountryQueryParam() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const country = params.get('country') || params.get('region') || '';
+    return country.trim().toUpperCase();
+  } catch {
+    return '';
+  }
+}
+
 export default function App() {
   const [lang, setLang] = useState(getInitialLang);
   const [catalogsByLang, setCatalogsByLang] = useState(FALLBACK_CATALOG_BY_LANG);
+  const [isMexicoVisitor, setIsMexicoVisitor] = useState(
+    () => getCountryQueryParam() === 'MX'
+  );
+  const [currencyOverride, setCurrencyOverride] = useState(null);
   const fetchedLangsRef = useRef(new Set());
 
   const [selectedTier, setSelectedTier] = useState('growth');
@@ -37,6 +51,7 @@ export default function App() {
 
   const catalog = catalogsByLang[lang] || FALLBACK_CATALOG_BY_LANG.en;
   const copy = UI_COPY[lang] || UI_COPY.en;
+  const currency = currencyOverride ?? (lang === 'es' && isMexicoVisitor ? 'MXN' : 'USD');
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -55,7 +70,12 @@ export default function App() {
   useEffect(() => {
     if (fetchedLangsRef.current.has(lang)) return;
     let active = true;
-    fetch(`/api/catalog?lang=${encodeURIComponent(lang)}`)
+    const countryParam = getCountryQueryParam();
+    const query = new URLSearchParams({ lang });
+    if (countryParam) {
+      query.set('country', countryParam);
+    }
+    fetch(`/api/catalog?${query.toString()}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data && Array.isArray(data.services)) {
@@ -64,6 +84,9 @@ export default function App() {
             ...prev,
             [lang]: data,
           }));
+          if (typeof data.geo?.is_mexico === 'boolean') {
+            setIsMexicoVisitor(data.geo.is_mexico);
+          }
         }
       })
       .catch(() => {
@@ -129,8 +152,10 @@ export default function App() {
           tiers={catalog.pricing_tiers}
           oneTimePackages={catalog.one_time_packages}
           billingCycle={billingCycle}
+          currency={currency}
           copy={copy.pricing}
           onBillingChange={setBillingCycle}
+          onCurrencyChange={setCurrencyOverride}
           onSelectTier={handleSelectTier}
         />
         <Process steps={catalog.process_steps} copy={copy.process} />
@@ -138,6 +163,7 @@ export default function App() {
         <Faq faqs={catalog.faqs} copy={copy.faq} />
         <ContactSection
           lang={lang}
+          currency={currency}
           copy={copy.contact}
           profile={catalog.profile}
           tiers={catalog.pricing_tiers}

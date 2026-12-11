@@ -12,6 +12,7 @@ class InquiryCreate(BaseModel):
     services: List[str] = Field(default_factory=list)
     monthly_ad_budget: Optional[str] = Field(default="", max_length=80)
     preferred_language: Literal["English", "Español", "Bilingual (EN/ES)"] = "English"
+    currency: Literal["USD", "MXN"] = "USD"
     message: str = Field(..., min_length=10, max_length=3000)
 
 
