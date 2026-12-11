@@ -20,6 +20,14 @@ def test_health_and_catalog():
         assert len(body["one_time_packages"]) == 3
         assert body["profile"]["founder_name"] == "German Parra"
 
+        catalog_es = client.get("/api/catalog?lang=es")
+        assert catalog_es.status_code == 200
+        body_es = catalog_es.json()
+        assert len(body_es["services"]) == 6
+        assert len(body_es["pricing_tiers"]) == 3
+        assert body_es["services"][0]["title"] == "Publicidad en Google y Redes"
+        assert body_es["pricing_tiers"][1]["name"] == "Crecimiento"
+
 
 def test_inquiry_lifecycle(tmp_path: Path, monkeypatch):
     test_db = tmp_path / "test_inquiries.db"

@@ -1,42 +1,29 @@
 from fastapi import APIRouter
 
-from app.data.catalog import (
-    FAQS,
-    FOUNDER_PROFILE,
-    ONE_TIME_PACKAGES,
-    PRICING_TIERS,
-    PROCESS_STEPS,
-    SERVICES,
-)
+from app.data.catalog import get_catalog_for_lang
 
 router = APIRouter(tags=["catalog"])
 
 
 @router.get("/catalog")
-def get_full_catalog():
-    return {
-        "services": SERVICES,
-        "pricing_tiers": PRICING_TIERS,
-        "one_time_packages": ONE_TIME_PACKAGES,
-        "process_steps": PROCESS_STEPS,
-        "profile": FOUNDER_PROFILE,
-        "faqs": FAQS,
-    }
+def get_full_catalog(lang: str = "en"):
+    return get_catalog_for_lang(lang)
 
 
 @router.get("/services")
-def get_services():
-    return SERVICES
+def get_services(lang: str = "en"):
+    return get_catalog_for_lang(lang)["services"]
 
 
 @router.get("/pricing")
-def get_pricing():
+def get_pricing(lang: str = "en"):
+    data = get_catalog_for_lang(lang)
     return {
-        "tiers": PRICING_TIERS,
-        "one_time_packages": ONE_TIME_PACKAGES,
+        "tiers": data["pricing_tiers"],
+        "one_time_packages": data["one_time_packages"],
     }
 
 
 @router.get("/profile")
-def get_profile():
-    return FOUNDER_PROFILE
+def get_profile(lang: str = "en"):
+    return get_catalog_for_lang(lang)["profile"]

@@ -18,20 +18,19 @@ const ICON_MAP = {
   'local-seo': SearchCheck,
 };
 
-export default function Services({ services, onSelectService }) {
+export default function Services({ services, copy, onSelectService }) {
   return (
     <section id="services" className="py-20 sm:py-24">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="max-w-2xl mb-12">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
-            Services
+            {copy.eyebrow}
           </p>
           <h2 className="section-heading font-bold text-ink mb-4">
-            Practical marketing systems built on clean engineering.
+            {copy.heading}
           </h2>
           <p className="text-base text-ink-muted max-w-[58ch]">
-            Every service is scoped around measurable outcomes—faster landing pages,
-            cleaner conversion tracking, and campaigns you can actually evaluate.
+            {copy.subheading}
           </p>
         </div>
 
@@ -76,10 +75,12 @@ export default function Services({ services, onSelectService }) {
 
                 <button
                   type="button"
-                  onClick={() => onSelectService(service.title)}
+                  onClick={() => onSelectService(service.id)}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-accent-dark self-start transition-colors"
                 >
-                  <span>Discuss {service.eyebrow.toLowerCase()}</span>
+                  <span>
+                    {copy.discussPrefix} {service.eyebrow.toLowerCase()}
+                  </span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </article>

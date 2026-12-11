@@ -1,22 +1,20 @@
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
 
-export default function Faq({ faqs }) {
+export default function Faq({ faqs, copy }) {
   return (
     <section id="faq" className="py-20 sm:py-24 border-b border-hairline">
       <div className="max-w-3xl mx-auto px-5 sm:px-8">
         <div className="mb-10">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
-            FAQ
+            {copy.eyebrow}
           </p>
-          <h2 className="section-heading font-bold text-ink">
-            Straight answers before we talk.
-          </h2>
+          <h2 className="section-heading font-bold text-ink">{copy.heading}</h2>
         </div>
 
         <div className="divide-y divide-hairline border-y border-hairline">
-          {faqs.map((item) => (
-            <details key={item.question} className="group py-5">
+          {faqs.map((item, idx) => (
+            <details key={idx} className="group py-5">
               <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-display font-semibold text-base text-ink hover:text-accent transition-colors">
                 <span>{item.question}</span>
                 <ChevronDown

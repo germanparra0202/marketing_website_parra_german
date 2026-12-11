@@ -1,30 +1,14 @@
 import React from 'react';
 import { ArrowRight, Check, Globe, BarChart3, Megaphone, Code2 } from 'lucide-react';
 
-const CAPABILITY_ROWS = [
-  {
-    icon: Code2,
-    label: 'Web Engineering',
-    detail: 'Custom React & FastAPI sites built for speed and conversion',
-  },
-  {
-    icon: Megaphone,
-    label: 'Paid Acquisition',
-    detail: 'Google Search & Meta Ads tied to real cost-per-lead targets',
-  },
-  {
-    icon: BarChart3,
-    label: 'Clear Attribution',
-    detail: 'Verified GA4, pixel tracking & live executive reporting',
-  },
-  {
-    icon: Globe,
-    label: 'Bilingual Reach',
-    detail: 'Native English & Spanish campaigns for Texas & national growth',
-  },
-];
+const CAPABILITY_ICONS = {
+  web: Code2,
+  ads: Megaphone,
+  attribution: BarChart3,
+  bilingual: Globe,
+};
 
-export default function Hero({ onRequestAudit }) {
+export default function Hero({ copy, onRequestAudit }) {
   return (
     <section id="top" className="pt-14 pb-16 sm:pt-20 sm:pb-24 border-b border-hairline">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -32,19 +16,17 @@ export default function Hero({ onRequestAudit }) {
           {/* Left editorial column */}
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-soft border border-accent-border text-accent text-xs font-semibold tracking-wide mb-6">
-              <span>Austin, TX</span>
+              <span>{copy.locationBadge}</span>
               <span aria-hidden="true">·</span>
-              <span>English &amp; Español</span>
+              <span>{copy.languageBadge}</span>
             </div>
 
             <h1 className="hero-heading font-extrabold text-ink mb-6">
-              Websites and paid ads engineered to convert.
+              {copy.heading}
             </h1>
 
             <p className="text-base sm:text-lg text-ink-muted max-w-[54ch] mb-8">
-              Parra Digital pairs custom web engineering with disciplined Google &amp; Meta
-              advertising. No bloated templates, no vanity metrics—just fast sites, verified
-              tracking, and predictable lead flow.
+              {copy.lead}
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 mb-8">
@@ -52,7 +34,7 @@ export default function Hero({ onRequestAudit }) {
                 href="#pricing"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-accent hover:bg-accent-dark text-white text-sm font-medium transition-colors"
               >
-                <span>View Pricing Tiers</span>
+                <span>{copy.primaryCta}</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
 
@@ -61,23 +43,17 @@ export default function Hero({ onRequestAudit }) {
                 onClick={onRequestAudit}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-surface hover:bg-subtle text-ink border border-hairline text-sm font-medium transition-colors"
               >
-                Request a Free Audit
+                {copy.secondaryCta}
               </button>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-soft">
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-accent" />
-                Month-to-month flexibility
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-accent" />
-                Zero ad-spend markups
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-accent" />
-                You own 100% of code &amp; accounts
-              </span>
+              {copy.guarantees.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-accent" />
+                  {item}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -87,22 +63,25 @@ export default function Hero({ onRequestAudit }) {
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-hairline">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
-                    Studio Focus
+                    {copy.studioEyebrow}
                   </p>
                   <p className="text-sm font-semibold text-ink mt-0.5">
-                    End-to-End Digital Growth
+                    {copy.studioTitle}
                   </p>
                 </div>
                 <span className="shrink-0 whitespace-nowrap text-xs font-medium text-accent bg-accent-soft px-2.5 py-1 rounded-md border border-accent-border">
-                  Q1 / Q2 Availability
+                  {copy.availability}
                 </span>
               </div>
 
               <ul className="divide-y divide-hairline">
-                {CAPABILITY_ROWS.map((row) => {
-                  const Icon = row.icon;
+                {copy.capabilities.map((row) => {
+                  const Icon = CAPABILITY_ICONS[row.id] || Code2;
                   return (
-                    <li key={row.label} className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5">
+                    <li
+                      key={row.id}
+                      className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5"
+                    >
                       <div className="p-2 rounded-lg bg-subtle text-accent shrink-0 mt-0.5">
                         <Icon className="w-4 h-4" />
                       </div>
@@ -118,9 +97,9 @@ export default function Hero({ onRequestAudit }) {
               </ul>
 
               <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-4 text-xs text-ink-muted">
-                <span>Led directly by German Parra</span>
+                <span>{copy.ledBy}</span>
                 <a href="#about" className="font-medium text-accent hover:underline">
-                  Founder background →
+                  {copy.founderLink}
                 </a>
               </div>
             </div>
@@ -130,7 +109,7 @@ export default function Hero({ onRequestAudit }) {
         {/* Quiet pedigree strip */}
         <div className="mt-14 pt-8 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">
-            Engineering &amp; analytics background across
+            {copy.pedigreeLabel}
           </p>
           <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm font-semibold text-ink-muted">
             <span>Visa</span>

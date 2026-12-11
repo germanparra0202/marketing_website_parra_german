@@ -13,6 +13,7 @@ export default function Pricing({
   tiers,
   oneTimePackages,
   billingCycle,
+  copy,
   onBillingChange,
   onSelectTier,
 }) {
@@ -28,20 +29,17 @@ export default function Pricing({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
-              Pricing Tiers
+              {copy.eyebrow}
             </p>
             <h2 className="section-heading font-bold text-ink mb-3">
-              Clear monthly tiers—no opaque agency fees.
+              {copy.heading}
             </h2>
-            <p className="text-base text-ink-muted">
-              Choose the pace that matches your business stage. Switch or pause with 30
-              days&apos; notice.
-            </p>
+            <p className="text-base text-ink-muted">{copy.subheading}</p>
           </div>
 
           <div
             role="group"
-            aria-label="Billing frequency"
+            aria-label={copy.billingGroupLabel}
             className="inline-flex items-center p-1 rounded-xl bg-surface border border-hairline self-start md:self-auto"
           >
             <button
@@ -54,7 +52,7 @@ export default function Pricing({
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
-              Monthly
+              {copy.monthly}
             </button>
             <button
               type="button"
@@ -66,7 +64,7 @@ export default function Pricing({
                   : 'text-ink-muted hover:text-ink'
               }`}
             >
-              <span>Quarterly</span>
+              <span>{copy.quarterly}</span>
               <span
                 className={`text-[11px] px-1.5 py-0.5 rounded ${
                   isQuarterly
@@ -74,7 +72,7 @@ export default function Pricing({
                     : 'bg-accent-soft text-accent'
                 }`}
               >
-                Save 15%
+                {copy.saveBadge}
               </span>
             </button>
           </div>
@@ -125,12 +123,17 @@ export default function Pricing({
                     <span className="text-4xl font-extrabold text-ink font-display tabular-nums">
                       {formatPrice(activePrice)}
                     </span>
-                    <span className="text-sm text-ink-soft font-medium">/ month</span>
+                    <span className="text-sm text-ink-soft font-medium">
+                      {copy.perMonth}
+                    </span>
                   </div>
                   <p className="text-xs text-ink-soft mt-1.5 tabular-nums">
                     {isQuarterly
-                      ? `Billed quarterly (${formatPrice(activePrice * 3)}/qtr) — save ${formatPrice(monthlySavings)}/mo`
-                      : `Month-to-month · or ${formatPrice(tier.quarterly_monthly_price)}/mo billed quarterly`}
+                      ? copy.quarterlyNote(
+                          formatPrice(activePrice * 3),
+                          formatPrice(monthlySavings)
+                        )
+                      : copy.monthlyNote(formatPrice(tier.quarterly_monthly_price))}
                   </p>
                 </div>
 
@@ -178,11 +181,9 @@ export default function Pricing({
         <div className="mt-10 bg-surface border border-hairline rounded-2xl p-6 sm:p-7 shadow-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-5 border-b border-hairline">
             <div>
-              <h3 className="text-base font-bold text-ink">
-                Need a fixed-scope project instead of a retainer?
-              </h3>
+              <h3 className="text-base font-bold text-ink">{copy.oneTimeHeading}</h3>
               <p className="text-sm text-ink-muted mt-0.5">
-                Start with a standalone build or audit—no ongoing commitment required.
+                {copy.oneTimeSubheading}
               </p>
             </div>
           </div>
@@ -201,7 +202,7 @@ export default function Pricing({
                     </span>
                   </div>
                   <p className="text-[11px] font-medium text-ink-soft mb-2">
-                    Est. delivery: {pkg.timeline}
+                    {copy.estDelivery} {pkg.timeline}
                   </p>
                   <p className="text-xs text-ink-muted leading-relaxed">
                     {pkg.description}
@@ -213,7 +214,7 @@ export default function Pricing({
                   onClick={() => onSelectTier(pkg.id, 'one-time')}
                   className="text-xs font-semibold text-accent hover:text-accent-dark inline-flex items-center gap-1 self-start"
                 >
-                  <span>Inquire about this package</span>
+                  <span>{copy.inquirePackage}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -223,8 +224,7 @@ export default function Pricing({
           <div className="mt-5 pt-4 border-t border-hairline flex items-start sm:items-center gap-2.5 text-xs text-ink-muted">
             <ShieldCheck className="w-4 h-4 text-accent shrink-0 mt-0.5 sm:mt-0" />
             <p>
-              <strong>Transparent billing:</strong> Media budgets are paid directly to
-              Google or Meta from your own ad account with zero percentage markups.
+              <strong>{copy.transparentLabel}</strong> {copy.transparentBody}
             </p>
           </div>
         </div>

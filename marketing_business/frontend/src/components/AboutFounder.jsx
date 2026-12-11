@@ -3,7 +3,7 @@ import { MapPin, Languages, Briefcase, GraduationCap, Quote } from 'lucide-react
 
 const CREDENTIAL_ICONS = [Briefcase, GraduationCap, Briefcase, Languages];
 
-export default function AboutFounder({ profile }) {
+export default function AboutFounder({ profile, copy }) {
   return (
     <section id="about" className="py-20 sm:py-24 bg-subtle/40 border-b border-hairline">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -57,7 +57,7 @@ export default function AboutFounder({ profile }) {
           {/* Story column */}
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
-              About the Founder
+              {copy.eyebrow}
             </p>
             <h2 className="section-heading font-bold text-ink mb-5">
               {profile.headline}
@@ -74,7 +74,7 @@ export default function AboutFounder({ profile }) {
         {/* Colleague & Client Endorsements */}
         <div className="mt-14 pt-12 border-t border-hairline">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-6">
-            What founders &amp; engineers say about working with German
+            {copy.endorsementsLabel}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

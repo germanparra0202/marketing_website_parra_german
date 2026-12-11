@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
 import Services from './components/Services.jsx';
@@ -8,24 +8,62 @@ import AboutFounder from './components/AboutFounder.jsx';
 import Faq from './components/Faq.jsx';
 import ContactSection from './components/ContactSection.jsx';
 import Footer from './components/Footer.jsx';
-import { FALLBACK_CATALOG } from './data/fallbackCatalog.js';
+import { FALLBACK_CATALOG_BY_LANG } from './data/fallbackCatalog.js';
+import { UI_COPY } from './data/translations.js';
+
+const LANG_STORAGE_KEY = 'parra-digital-lang';
+
+function getInitialLang() {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'es') return saved;
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts
+  }
+  return 'en';
+}
 
 export default function App() {
-  const [catalog, setCatalog] = useState(FALLBACK_CATALOG);
+  const [lang, setLang] = useState(getInitialLang);
+  const [catalogsByLang, setCatalogsByLang] = useState(FALLBACK_CATALOG_BY_LANG);
+  const fetchedLangsRef = useRef(new Set());
+
   const [selectedTier, setSelectedTier] = useState('growth');
   const [billingCycle, setBillingCycle] = useState('monthly');
-  const [selectedServices, setSelectedServices] = useState([
-    'Paid Search & Social Ads',
-    'High-Converting Websites',
+  const [selectedServiceIds, setSelectedServiceIds] = useState([
+    'paid-ads',
+    'websites',
   ]);
 
+  const catalog = catalogsByLang[lang] || FALLBACK_CATALOG_BY_LANG.en;
+  const copy = UI_COPY[lang] || UI_COPY.en;
+
   useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = copy.metaTitle;
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) {
+      descMeta.setAttribute('content', copy.metaDescription);
+    }
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [lang, copy.metaTitle, copy.metaDescription]);
+
+  useEffect(() => {
+    if (fetchedLangsRef.current.has(lang)) return;
     let active = true;
-    fetch('/api/catalog')
+    fetch(`/api/catalog?lang=${encodeURIComponent(lang)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data && Array.isArray(data.services)) {
-          setCatalog(data);
+          fetchedLangsRef.current.add(lang);
+          setCatalogsByLang((prev) => ({
+            ...prev,
+            [lang]: data,
+          }));
         }
       })
       .catch(() => {
@@ -34,7 +72,11 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [lang]);
+
+  const handleToggleLang = () => {
+    setLang((prev) => (prev === 'en' ? 'es' : 'en'));
+  };
 
   const scrollToContact = () => {
     const el = document.getElementById('contact');
@@ -47,18 +89,18 @@ export default function App() {
     scrollToContact();
   };
 
-  const handleSelectService = (serviceTitle) => {
-    setSelectedServices((prev) =>
-      prev.includes(serviceTitle) ? prev : [...prev, serviceTitle]
+  const handleSelectService = (serviceId) => {
+    setSelectedServiceIds((prev) =>
+      prev.includes(serviceId) ? prev : [...prev, serviceId]
     );
     scrollToContact();
   };
 
-  const handleToggleService = (serviceTitle) => {
-    setSelectedServices((prev) =>
-      prev.includes(serviceTitle)
-        ? prev.filter((item) => item !== serviceTitle)
-        : [...prev, serviceTitle]
+  const handleToggleService = (serviceId) => {
+    setSelectedServiceIds((prev) =>
+      prev.includes(serviceId)
+        ? prev.filter((item) => item !== serviceId)
+        : [...prev, serviceId]
     );
   };
 
@@ -70,39 +112,47 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
-      <Navbar brandName={catalog.profile.brand_name} />
+      <Navbar
+        brandName={catalog.profile.brand_name}
+        copy={copy.navbar}
+        onToggleLang={handleToggleLang}
+      />
 
       <main className="flex-1">
-        <Hero onRequestAudit={handleRequestAudit} />
+        <Hero copy={copy.hero} onRequestAudit={handleRequestAudit} />
         <Services
           services={catalog.services}
+          copy={copy.services}
           onSelectService={handleSelectService}
         />
         <Pricing
           tiers={catalog.pricing_tiers}
           oneTimePackages={catalog.one_time_packages}
           billingCycle={billingCycle}
+          copy={copy.pricing}
           onBillingChange={setBillingCycle}
           onSelectTier={handleSelectTier}
         />
-        <Process steps={catalog.process_steps} />
-        <AboutFounder profile={catalog.profile} />
-        <Faq faqs={catalog.faqs} />
+        <Process steps={catalog.process_steps} copy={copy.process} />
+        <AboutFounder profile={catalog.profile} copy={copy.about} />
+        <Faq faqs={catalog.faqs} copy={copy.faq} />
         <ContactSection
+          lang={lang}
+          copy={copy.contact}
           profile={catalog.profile}
           tiers={catalog.pricing_tiers}
           oneTimePackages={catalog.one_time_packages}
           services={catalog.services}
           selectedTier={selectedTier}
           billingCycle={billingCycle}
-          selectedServices={selectedServices}
+          selectedServiceIds={selectedServiceIds}
           onToggleService={handleToggleService}
           onTierChange={setSelectedTier}
           onBillingChange={setBillingCycle}
         />
       </main>
 
-      <Footer profile={catalog.profile} />
+      <Footer profile={catalog.profile} copy={copy.footer} />
     </div>
   );
 }

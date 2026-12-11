@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Footer({ profile }) {
+export default function Footer({ profile, copy }) {
   const year = new Date().getFullYear();
 
   return (
@@ -11,20 +11,23 @@ export default function Footer({ profile }) {
             {profile.brand_name}
           </p>
           <p className="text-xs text-ink-soft mt-1">
-            Web Engineering &amp; Performance Marketing · {profile.location}
+            {copy.tagline} · {profile.location}
           </p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-muted">
-          <a href="#services" className="hover:text-ink">Services</a>
-          <a href="#pricing" className="hover:text-ink">Pricing</a>
-          <a href="#process" className="hover:text-ink">Process</a>
-          <a href="#about" className="hover:text-ink">About</a>
-          <a href="#contact" className="hover:text-ink">Contact</a>
+        <nav
+          aria-label={copy.navLabel}
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ink-muted"
+        >
+          {copy.links.map((item) => (
+            <a key={item.href} href={item.href} className="hover:text-ink">
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <p className="text-xs text-ink-soft">
-          © {year} {profile.brand_name}. Built by {profile.founder_name}.
+          © {year} {profile.brand_name}. {copy.builtBy(profile.founder_name)}
         </p>
       </div>
     </footer>

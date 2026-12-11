@@ -1,35 +1,38 @@
-import React, { useEffect, useState } from 'react';
-import { Mail, Phone, MapPin, Linkedin, Github, CheckCircle2, AlertCircle, Send, ChevronDown } from 'lucide-react';
-
-const BUDGET_OPTIONS = [
-  'Not running ads yet',
-  'Under $1,500 / mo',
-  '$1,500 – $3,000 / mo',
-  '$3,000 – $8,000 / mo',
-  '$8,000+ / mo',
-];
-
-const LANGUAGE_OPTIONS = ['English', 'Español', 'Bilingual (EN/ES)'];
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Linkedin,
+  Github,
+  CheckCircle2,
+  AlertCircle,
+  Send,
+  ChevronDown,
+} from 'lucide-react';
 
 export default function ContactSection({
+  lang,
+  copy,
   profile,
   tiers,
   oneTimePackages,
   services,
   selectedTier,
   billingCycle,
-  selectedServices,
+  selectedServiceIds,
   onToggleService,
   onTierChange,
   onBillingChange,
 }) {
+  const userTouchedPrefLangRef = useRef(false);
   const [form, setForm] = useState({
     name: '',
     email: '',
     company: '',
     website: '',
     monthly_ad_budget: '$1,500 – $3,000 / mo',
-    preferred_language: 'English',
+    preferred_language: lang === 'es' ? 'Español' : 'English',
     message: '',
   });
   const [fieldInvalid, setFieldInvalid] = useState({
@@ -42,12 +45,23 @@ export default function ContactSection({
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    // Keep accessibility aria-invalid synced cleanly on mount
     setFieldInvalid({ name: false, email: false, message: false });
   }, []);
 
+  useEffect(() => {
+    if (!userTouchedPrefLangRef.current) {
+      setForm((prev) => ({
+        ...prev,
+        preferred_language: lang === 'es' ? 'Español' : 'English',
+      }));
+    }
+  }, [lang]);
+
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'preferred_language') {
+      userTouchedPrefLangRef.current = true;
+    }
     setForm((prev) => ({ ...prev, [name]: value }));
     if (name in fieldInvalid) {
       setFieldInvalid((prev) => ({ ...prev, [name]: !e.target.validity.valid }));
@@ -81,6 +95,10 @@ export default function ContactSection({
       return;
     }
 
+    const selectedServiceTitles = services
+      .filter((svc) => selectedServiceIds.includes(svc.id))
+      .map((svc) => svc.title);
+
     setStatus('loading');
     try {
       const res = await fetch('/api/inquiries', {
@@ -90,7 +108,7 @@ export default function ContactSection({
           ...form,
           selected_tier: selectedTier,
           billing_cycle: billingCycle,
-          services: selectedServices,
+          services: selectedServiceTitles,
         }),
       });
 
@@ -99,26 +117,25 @@ export default function ContactSection({
         const detail = Array.isArray(data?.detail)
           ? data.detail[0]?.msg
           : data?.detail;
-        throw new Error(detail || 'Unable to submit your inquiry right now.');
+        throw new Error(detail || copy.fallbackSubmitError);
       }
 
       setResponseInfo(data);
       setStatus('success');
+      userTouchedPrefLangRef.current = false;
       setForm({
         name: '',
         email: '',
         company: '',
         website: '',
         monthly_ad_budget: '$1,500 – $3,000 / mo',
-        preferred_language: 'English',
+        preferred_language: lang === 'es' ? 'Español' : 'English',
         message: '',
       });
       setFieldInvalid({ name: false, email: false, message: false });
     } catch (err) {
       setStatus('error');
-      setErrorMessage(
-        err.message || 'Could not reach the backend server. Please try again.'
-      );
+      setErrorMessage(err.message || copy.fallbackNetworkError);
     }
   };
 
@@ -129,14 +146,13 @@ export default function ContactSection({
           {/* Left contact details */}
           <div className="lg:col-span-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2.5">
-              Start a Conversation
+              {copy.eyebrow}
             </p>
             <h2 className="section-heading font-bold text-ink mb-4">
-              Tell me what you&apos;re trying to grow.
+              {copy.heading}
             </h2>
             <p className="text-base text-ink-muted max-w-[46ch] mb-8">
-              Share your current website, goals, or ad questions. I&apos;ll reply within
-              one business day with honest recommendations—no pushy sales decks.
+              {copy.subheading}
             </p>
 
             <div className="space-y-3">
@@ -149,7 +165,7 @@ export default function ContactSection({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
-                    Email
+                    {copy.emailLabel}
                   </p>
                   <p className="text-sm font-medium text-ink truncate">{profile.email}</p>
                 </div>
@@ -164,7 +180,7 @@ export default function ContactSection({
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
-                    Phone
+                    {copy.phoneLabel}
                   </p>
                   <p className="text-sm font-medium text-ink tabular-nums">
                     {profile.phone}
@@ -178,10 +194,10 @@ export default function ContactSection({
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
-                    Based In
+                    {copy.basedInLabel}
                   </p>
                   <p className="text-sm font-medium text-ink">
-                    {profile.location} · Serving clients nationwide
+                    {profile.location} · {copy.servingSuffix}
                   </p>
                 </div>
               </div>
@@ -218,13 +234,14 @@ export default function ContactSection({
                     <CheckCircle2 className="w-6 h-6" />
                   </div>
                   <h3 className="text-xl font-bold text-ink">
-                    Inquiry received
+                    {copy.successHeading}
                   </h3>
                   <p className="text-sm text-ink-muted max-w-[48ch]">
-                    {responseInfo.message}
+                    {copy.successMessage}
                   </p>
                   <div className="inline-block px-3.5 py-2 rounded-lg bg-subtle border border-hairline text-xs font-medium text-ink tabular-nums">
-                    Reference ID: <strong className="text-accent">{responseInfo.reference_code}</strong>
+                    {copy.referenceIdLabel}{' '}
+                    <strong className="text-accent">{responseInfo.reference_code}</strong>
                   </div>
                   <div className="pt-2">
                     <button
@@ -235,7 +252,7 @@ export default function ContactSection({
                       }}
                       className="text-sm font-medium text-accent hover:underline"
                     >
-                      Send another inquiry
+                      {copy.sendAnother}
                     </button>
                   </div>
                 </div>
@@ -257,7 +274,7 @@ export default function ContactSection({
                         htmlFor="inquiry-name"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Your name *
+                        {copy.nameLabel}
                       </label>
                       <input
                         id="inquiry-name"
@@ -271,7 +288,7 @@ export default function ContactSection({
                         onBlur={handleFieldBlur}
                         aria-invalid={fieldInvalid.name ? 'true' : 'false'}
                         aria-describedby={fieldInvalid.name ? 'name-error' : undefined}
-                        placeholder="Alex Rivera"
+                        placeholder={copy.namePlaceholder}
                         className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                       <span
@@ -280,7 +297,7 @@ export default function ContactSection({
                           fieldInvalid.name ? '!block' : ''
                         }`}
                       >
-                        Please enter your name (at least 2 characters).
+                        {copy.nameError}
                       </span>
                     </div>
 
@@ -289,7 +306,7 @@ export default function ContactSection({
                         htmlFor="inquiry-email"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Work email *
+                        {copy.workEmailLabel}
                       </label>
                       <input
                         id="inquiry-email"
@@ -302,7 +319,7 @@ export default function ContactSection({
                         onBlur={handleFieldBlur}
                         aria-invalid={fieldInvalid.email ? 'true' : 'false'}
                         aria-describedby={fieldInvalid.email ? 'email-error' : undefined}
-                        placeholder="alex@company.com"
+                        placeholder={copy.workEmailPlaceholder}
                         className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                       <span
@@ -311,7 +328,7 @@ export default function ContactSection({
                           fieldInvalid.email ? '!block' : ''
                         }`}
                       >
-                        Please enter a valid email address.
+                        {copy.workEmailError}
                       </span>
                     </div>
                   </div>
@@ -322,7 +339,7 @@ export default function ContactSection({
                         htmlFor="inquiry-company"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Company / business
+                        {copy.companyLabel}
                       </label>
                       <input
                         id="inquiry-company"
@@ -331,7 +348,7 @@ export default function ContactSection({
                         autoComplete="organization"
                         value={form.company}
                         onChange={handleFieldChange}
-                        placeholder="Hill Country Dental"
+                        placeholder={copy.companyPlaceholder}
                         className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                     </div>
@@ -341,7 +358,7 @@ export default function ContactSection({
                         htmlFor="inquiry-website"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Current website (optional)
+                        {copy.websiteLabel}
                       </label>
                       <input
                         id="inquiry-website"
@@ -349,7 +366,7 @@ export default function ContactSection({
                         type="text"
                         value={form.website}
                         onChange={handleFieldChange}
-                        placeholder="https://yourbusiness.com"
+                        placeholder={copy.websitePlaceholder}
                         className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                     </div>
@@ -362,7 +379,7 @@ export default function ContactSection({
                         htmlFor="inquiry-tier"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Tier or package of interest
+                        {copy.tierLabel}
                       </label>
                       <div className="relative">
                         <select
@@ -380,21 +397,22 @@ export default function ContactSection({
                           }}
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
-                          <optgroup label="Monthly / Quarterly Retainers">
+                          <optgroup label={copy.retainersGroup}>
                             {tiers.map((t) => (
                               <option key={t.id} value={t.id}>
-                                {t.name} (${t.monthly_price.toLocaleString()}/mo)
+                                {t.name} (${t.monthly_price.toLocaleString()}
+                                {copy.perMonthShort})
                               </option>
                             ))}
                           </optgroup>
-                          <optgroup label="One-Time Projects">
+                          <optgroup label={copy.oneTimeGroup}>
                             {oneTimePackages.map((p) => (
                               <option key={p.id} value={p.id}>
                                 {p.name} ({p.price})
                               </option>
                             ))}
                           </optgroup>
-                          <option value="custom">Not sure yet / Free Audit</option>
+                          <option value="custom">{copy.customTierOption}</option>
                         </select>
                         <ChevronDown
                           aria-hidden="true"
@@ -408,7 +426,7 @@ export default function ContactSection({
                         htmlFor="inquiry-budget"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Estimated monthly ad spend
+                        {copy.budgetLabel}
                       </label>
                       <div className="relative">
                         <select
@@ -418,9 +436,9 @@ export default function ContactSection({
                           onChange={handleFieldChange}
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
-                          {BUDGET_OPTIONS.map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
+                          {copy.budgetOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
                             </option>
                           ))}
                         </select>
@@ -435,11 +453,11 @@ export default function ContactSection({
                   {/* Services checkboxes */}
                   <fieldset>
                     <legend className="text-xs font-semibold text-ink mb-2">
-                      Services needed
+                      {copy.servicesLegend}
                     </legend>
                     <div className="flex flex-wrap gap-2">
                       {services.map((svc) => {
-                        const checked = selectedServices.includes(svc.title);
+                        const checked = selectedServiceIds.includes(svc.id);
                         return (
                           <label
                             key={svc.id}
@@ -452,7 +470,7 @@ export default function ContactSection({
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={() => onToggleService(svc.title)}
+                              onChange={() => onToggleService(svc.id)}
                               className="sr-only"
                             />
                             {svc.title}
@@ -469,7 +487,7 @@ export default function ContactSection({
                         htmlFor="inquiry-language"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Preferred language
+                        {copy.preferredLanguageLabel}
                       </label>
                       <div className="relative">
                         <select
@@ -479,9 +497,9 @@ export default function ContactSection({
                           onChange={handleFieldChange}
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
-                          {LANGUAGE_OPTIONS.map((lang) => (
-                            <option key={lang} value={lang}>
-                              {lang}
+                          {copy.languageOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
                             </option>
                           ))}
                         </select>
@@ -497,7 +515,7 @@ export default function ContactSection({
                         htmlFor="inquiry-billing"
                         className="block text-xs font-semibold text-ink mb-1.5"
                       >
-                        Engagement cadence
+                        {copy.cadenceLabel}
                       </label>
                       <div className="relative">
                         <select
@@ -506,9 +524,13 @@ export default function ContactSection({
                           onChange={(e) => onBillingChange(e.target.value)}
                           className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
                         >
-                          <option value="monthly">Monthly retainer</option>
-                          <option value="quarterly">Quarterly (Save 15%)</option>
-                          <option value="one-time">One-time project</option>
+                          <option value="monthly">{copy.cadenceOptions.monthly}</option>
+                          <option value="quarterly">
+                            {copy.cadenceOptions.quarterly}
+                          </option>
+                          <option value="one-time">
+                            {copy.cadenceOptions['one-time']}
+                          </option>
                         </select>
                         <ChevronDown
                           aria-hidden="true"
@@ -524,7 +546,7 @@ export default function ContactSection({
                       htmlFor="inquiry-message"
                       className="block text-xs font-semibold text-ink mb-1.5"
                     >
-                      What are your goals over the next 90 days? *
+                      {copy.messageLabel}
                     </label>
                     <textarea
                       id="inquiry-message"
@@ -537,7 +559,7 @@ export default function ContactSection({
                       onBlur={handleFieldBlur}
                       aria-invalid={fieldInvalid.message ? 'true' : 'false'}
                       aria-describedby={fieldInvalid.message ? 'message-error' : undefined}
-                      placeholder="Tell me a bit about your business, current site or campaigns, and what success looks like..."
+                      placeholder={copy.messagePlaceholder}
                       className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none resize-y"
                     />
                     <span
@@ -546,7 +568,7 @@ export default function ContactSection({
                         fieldInvalid.message ? '!block' : ''
                       }`}
                     >
-                      Please share at least a brief sentence (10+ characters).
+                      {copy.messageError}
                     </span>
                   </div>
 
@@ -556,10 +578,10 @@ export default function ContactSection({
                     className="w-full py-3 px-5 rounded-lg bg-accent hover:bg-accent-dark disabled:opacity-60 text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors"
                   >
                     {status === 'loading' ? (
-                      <span>Sending inquiry...</span>
+                      <span>{copy.submitting}</span>
                     ) : (
                       <>
-                        <span>Request Consultation</span>
+                        <span>{copy.submitCta}</span>
                         <Send className="w-4 h-4" />
                       </>
                     )}
