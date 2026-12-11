@@ -1,0 +1,81 @@
+from pathlib import Path
+from fastapi.testclient import TestClient
+
+from app.core.config import settings
+from app.database import init_db
+from main import app
+
+
+def test_health_and_catalog():
+    with TestClient(app) as client:
+        health = client.get("/api/health")
+        assert health.status_code == 200
+        assert health.json()["status"] == "ok"
+
+        catalog = client.get("/api/catalog")
+        assert catalog.status_code == 200
+        body = catalog.json()
+        assert len(body["services"]) == 6
+        assert len(body["pricing_tiers"]) == 3
+        assert len(body["one_time_packages"]) == 3
+        assert body["profile"]["founder_name"] == "German Parra"
+
+
+def test_inquiry_lifecycle(tmp_path: Path, monkeypatch):
+    test_db = tmp_path / "test_inquiries.db"
+    monkeypatch.setattr(settings, "DATABASE_PATH", test_db)
+    init_db(test_db)
+
+    payload = {
+        "name": "Elena Martinez",
+        "email": "elena@austinroasters.example",
+        "company": "Austin Roasters",
+        "website": "https://austinroasters.example",
+        "selected_tier": "growth",
+        "billing_cycle": "quarterly",
+        "services": ["Paid Search & Social Ads", "Bilingual Marketing (EN / ES)"],
+        "monthly_ad_budget": "$3,000 - $8,000",
+        "preferred_language": "Bilingual (EN/ES)",
+        "message": "Looking to redesign our storefront site and launch English and Spanish Google Ads.",
+    }
+
+    with TestClient(app) as client:
+        created = client.post("/api/inquiries", json=payload)
+        assert created.status_code == 201
+        data = created.json()
+        assert data["success"] is True
+        assert data["reference_code"].startswith("PD-")
+
+        listing = client.get("/api/inquiries")
+        assert listing.status_code == 200
+        inquiries = listing.json()["inquiries"]
+        assert len(inquiries) == 1
+        assert inquiries[0]["email"] == payload["email"]
+        assert inquiries[0]["selected_tier"] == "growth"
+
+
+def test_serves_built_frontend():
+    with TestClient(app) as client:
+        index_res = client.get("/")
+        assert index_res.status_code == 200
+        assert "Parra Digital" in index_res.text
+
+        headshot_res = client.get("/assets/headshot.jpg")
+        assert headshot_res.status_code == 200
+        assert headshot_res.headers["content-type"].startswith("image/")
+
+
+def test_vercel_serverless_defaults(monkeypatch, tmp_path: Path):
+    from app.core.config import _default_database_path
+
+    monkeypatch.delenv("DATABASE_PATH", raising=False)
+    monkeypatch.setenv("VERCEL", "1")
+    assert _default_database_path() == Path("/tmp/parra_digital_inquiries.db")
+
+    # Verify lazy SQLite table initialization works even without lifespan
+    lazy_db = tmp_path / "cold_start.db"
+    monkeypatch.setattr(settings, "DATABASE_PATH", lazy_db)
+    client = TestClient(app)
+    res = client.get("/api/inquiries")
+    assert res.status_code == 200
+    assert res.json() == {"inquiries": []}

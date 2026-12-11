@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    line-height: 1.6;
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0f4c5c;
+    outline-offset: 2px;
+  }
+}
+
+/* Fluid headline sizing capped cleanly for WCAG 1.4.4 zoom compliance */
+.hero-heading {
+  font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  line-height: 1.08;
+}
+
+.section-heading {
+  font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.35rem);
+  line-height: 1.18;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subgrid alignment for pricing cards on desktop so prices, features & CTAs align */
+@media (min-width: 1024px) {
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr auto;
+    column-gap: 1.5rem;
+    row-gap: 0;
+  }
+
+  .pricing-card {
+    grid-row: span 5;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Accessible validation styling using :user-invalid */
+.field-input:user-invalid {
+  border-color: #b91c1c;
+}
+
+.field-input:user-invalid + .field-error {
+  display: block;
+}
+
+.field-error {
+  display: none;
+}
+
+/* Clean native details/summary FAQ disclosure */
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
