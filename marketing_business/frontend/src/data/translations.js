@@ -2,7 +2,7 @@ export const UI_COPY = {
   en: {
     metaTitle: 'Parra Digital — Web Engineering & Performance Marketing',
     metaDescription:
-      'Custom websites, Google and Meta paid advertising, analytics dashboards, and bilingual (EN/ES) growth systems by German Parra in Austin, TX.',
+      'Custom websites, Google and Meta paid advertising, analytics dashboards, and bilingual (EN/ES) growth systems by German Parra in Austin, TX & Monterrey, Mexico.',
     navbar: {
       primaryNavLabel: 'Primary',
       mobileNavLabel: 'Mobile',
@@ -21,7 +21,7 @@ export const UI_COPY = {
       switchLanguageTargetLang: 'es',
     },
     hero: {
-      locationBadge: 'Austin, TX',
+      locationBadge: 'Austin, TX · Monterrey, MX',
       languageBadge: 'English & Español',
       heading: 'Websites and paid ads engineered to convert.',
       lead: 'Parra Digital pairs custom web engineering with disciplined Google & Meta advertising. No bloated templates, no vanity metrics—just fast sites, verified tracking, and predictable lead flow.',
@@ -54,7 +54,7 @@ export const UI_COPY = {
         {
           id: 'bilingual',
           label: 'Bilingual Reach',
-          detail: 'Native English & Spanish campaigns for Texas & national growth',
+          detail: 'Native English & Spanish campaigns across the U.S. & Mexico',
         },
       ],
       ledBy: 'Led directly by German Parra',
@@ -114,7 +114,7 @@ export const UI_COPY = {
       emailLabel: 'Email',
       phoneLabel: 'Phone',
       basedInLabel: 'Based In',
-      servingSuffix: 'Serving clients nationwide',
+      servingSuffix: 'Serving clients across the U.S. & Mexico',
       successHeading: 'Inquiry received',
       successMessage:
         'Inquiry received. German will review your goals and follow up within one business day.',
@@ -181,7 +181,7 @@ export const UI_COPY = {
   es: {
     metaTitle: 'Parra Digital — Ingeniería Web y Marketing de Resultados',
     metaDescription:
-      'Sitios web a medida, publicidad en Google y Meta, tableros de analítica y sistemas de crecimiento bilingües (EN/ES) por German Parra en Austin, TX.',
+      'Sitios web a medida, publicidad en Google y Meta, tableros de analítica y sistemas de crecimiento bilingües (EN/ES) por German Parra en Austin, TX y Monterrey, México.',
     navbar: {
       primaryNavLabel: 'Principal',
       mobileNavLabel: 'Móvil',
@@ -200,7 +200,7 @@ export const UI_COPY = {
       switchLanguageTargetLang: 'en',
     },
     hero: {
-      locationBadge: 'Austin, TX',
+      locationBadge: 'Austin, TX · Monterrey, MX',
       languageBadge: 'English & Español',
       heading: 'Sitios web y anuncios pagos diseñados para convertir.',
       lead: 'Parra Digital combina ingeniería web a medida con publicidad disciplinada en Google y Meta. Sin plantillas pesadas ni métricas vacías—solo sitios rápidos, seguimiento verificado y flujo constante de prospectos.',
@@ -233,7 +233,7 @@ export const UI_COPY = {
         {
           id: 'bilingual',
           label: 'Alcance Bilingüe',
-          detail: 'Campañas nativas en inglés y español para Texas y crecimiento nacional',
+          detail: 'Campañas nativas en inglés y español en EE. UU. y México',
         },
       ],
       ledBy: 'Dirigido directamente por German Parra',
@@ -293,7 +293,7 @@ export const UI_COPY = {
       emailLabel: 'Correo',
       phoneLabel: 'Teléfono',
       basedInLabel: 'Ubicación',
-      servingSuffix: 'Atendiendo clientes en todo EE. UU.',
+      servingSuffix: 'Atendiendo clientes en EE. UU. y México',
       successHeading: 'Consulta recibida',
       successMessage:
         'Consulta recibida. German revisará tus objetivos y te responderá en el plazo de un día hábil.',

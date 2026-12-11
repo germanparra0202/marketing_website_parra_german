@@ -42,7 +42,7 @@ SERVICES: List[Dict[str, Any]] = [
         "deliverables": [
             "Culturally fluent Spanish & English ad creative",
             "Dedicated localized landing pages & lead routing",
-            "Regional positioning for Texas & cross-border markets",
+            "Regional positioning for Texas, Monterrey & cross-border markets",
         ],
     },
     {
@@ -183,7 +183,7 @@ FOUNDER_PROFILE: Dict[str, Any] = {
     "brand_name": "Parra Digital",
     "founder_name": "German Parra",
     "founder_title": "Founder · Engineer & Growth Strategist",
-    "location": "Austin, Texas",
+    "location": "Austin, Texas & Monterrey, Mexico",
     "languages": "English & Spanish (Bilingual)",
     "email": "germanparra321@gmail.com",
     "phone": "+1 (520) 313-8639",
@@ -201,7 +201,7 @@ FOUNDER_PROFILE: Dict[str, Any] = {
         {"label": "Enterprise Systems", "value": "Visa (M&A Integration & L5 Analytics)"},
         {"label": "Education", "value": "B.S. Computer Science, Univ. of Notre Dame"},
         {"label": "Engineering Roots", "value": "IBM · Ombre (Shopify) · Bloomberg Fellow"},
-        {"label": "Markets & Languages", "value": "Austin, TX · Fluent English & Spanish"},
+        {"label": "Markets & Languages", "value": "Austin, TX & Monterrey, MX · Fluent English & Spanish"},
     ],
     "testimonials": [
         {
@@ -237,7 +237,7 @@ FAQS: List[Dict[str, str]] = [
     },
     {
         "question": "Can you run campaigns in both English and Spanish?",
-        "answer": "Yes. I am natively bilingual in English and Spanish and write natural, culturally grounded copy and landing pages for both audiences—especially valuable across Texas and the Southwest.",
+        "answer": "Yes. I am natively bilingual in English and Spanish and write natural, culturally grounded copy and landing pages for both audiences—especially valuable across Texas, Monterrey, and cross-border markets.",
     },
     {
         "question": "How quickly can we get a new website or campaign live?",
@@ -287,7 +287,7 @@ SERVICES_ES: List[Dict[str, Any]] = [
         "deliverables": [
             "Anuncios culturalmente naturales en español e inglés",
             "Landing pages localizadas y enrutamiento dedicado de prospectos",
-            "Posicionamiento regional para Texas y mercados transfronterizos",
+            "Posicionamiento regional para Texas, Monterrey y mercados transfronterizos",
         ],
     },
     {
@@ -428,7 +428,7 @@ FOUNDER_PROFILE_ES: Dict[str, Any] = {
     "brand_name": "Parra Digital",
     "founder_name": "German Parra",
     "founder_title": "Fundador · Ingeniero y Estratega de Crecimiento",
-    "location": "Austin, Texas",
+    "location": "Austin, Texas y Monterrey, México",
     "languages": "Inglés y Español (Bilingüe)",
     "email": "germanparra321@gmail.com",
     "phone": "+1 (520) 313-8639",
@@ -446,7 +446,7 @@ FOUNDER_PROFILE_ES: Dict[str, Any] = {
         {"label": "Sistemas Empresariales", "value": "Visa (Integración M&A y Analítica L5)"},
         {"label": "Educación", "value": "B.S. Ciencias de la Computación, Univ. of Notre Dame"},
         {"label": "Trayectoria Técnica", "value": "IBM · Ombre (Shopify) · Bloomberg Fellow"},
-        {"label": "Mercados e Idiomas", "value": "Austin, TX · Inglés y Español fluidos"},
+        {"label": "Mercados e Idiomas", "value": "Austin, TX y Monterrey, MX · Inglés y Español fluidos"},
     ],
     "testimonials": [
         {
@@ -482,7 +482,7 @@ FAQS_ES: List[Dict[str, str]] = [
     },
     {
         "question": "¿Pueden gestionar campañas tanto en inglés como en español?",
-        "answer": "Sí. Soy bilingüe nativo en inglés y español y redacto anuncios y landing pages naturales y culturalmente acertados para ambas audiencias—especialmente valioso en Texas y el suroeste de EE. UU.",
+        "answer": "Sí. Soy bilingüe nativo en inglés y español y redacto anuncios y landing pages naturales y culturalmente acertados para ambas audiencias—especialmente valioso en Texas, Monterrey y mercados transfronterizos.",
     },
     {
         "question": "¿Qué tan rápido podemos lanzar un sitio web o campaña nueva?",

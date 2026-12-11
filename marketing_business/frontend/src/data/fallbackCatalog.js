@@ -45,7 +45,7 @@ export const FALLBACK_CATALOG = {
       deliverables: [
         'Culturally fluent Spanish & English ad creative',
         'Dedicated localized landing pages & lead routing',
-        'Regional positioning for Texas & cross-border markets',
+        'Regional positioning for Texas, Monterrey & cross-border markets',
       ],
     },
     {
@@ -194,7 +194,7 @@ export const FALLBACK_CATALOG = {
     brand_name: 'Parra Digital',
     founder_name: 'German Parra',
     founder_title: 'Founder · Engineer & Growth Strategist',
-    location: 'Austin, Texas',
+    location: 'Austin, Texas & Monterrey, Mexico',
     languages: 'English & Spanish (Bilingual)',
     email: 'germanparra321@gmail.com',
     phone: '+1 (520) 313-8639',
@@ -212,7 +212,10 @@ export const FALLBACK_CATALOG = {
       { label: 'Enterprise Systems', value: 'Visa (M&A Integration & L5 Analytics)' },
       { label: 'Education', value: 'B.S. Computer Science, Univ. of Notre Dame' },
       { label: 'Engineering Roots', value: 'IBM · Ombre (Shopify) · Bloomberg Fellow' },
-      { label: 'Markets & Languages', value: 'Austin, TX · Fluent English & Spanish' },
+      {
+        label: 'Markets & Languages',
+        value: 'Austin, TX & Monterrey, MX · Fluent English & Spanish',
+      },
     ],
     testimonials: [
       {
@@ -254,7 +257,7 @@ export const FALLBACK_CATALOG = {
     {
       question: 'Can you run campaigns in both English and Spanish?',
       answer:
-        'Yes. I am natively bilingual in English and Spanish and write natural, culturally grounded copy and landing pages for both audiences—especially valuable across Texas and the Southwest.',
+        'Yes. I am natively bilingual in English and Spanish and write natural, culturally grounded copy and landing pages for both audiences—especially valuable across Texas, Monterrey, and cross-border markets.',
     },
     {
       question: 'How quickly can we get a new website or campaign live?',
@@ -311,7 +314,7 @@ export const FALLBACK_CATALOG_ES = {
       deliverables: [
         'Anuncios culturalmente naturales en español e inglés',
         'Landing pages localizadas y enrutamiento dedicado de prospectos',
-        'Posicionamiento regional para Texas y mercados transfronterizos',
+        'Posicionamiento regional para Texas, Monterrey y mercados transfronterizos',
       ],
     },
     {
@@ -460,7 +463,7 @@ export const FALLBACK_CATALOG_ES = {
     brand_name: 'Parra Digital',
     founder_name: 'German Parra',
     founder_title: 'Fundador · Ingeniero y Estratega de Crecimiento',
-    location: 'Austin, Texas',
+    location: 'Austin, Texas y Monterrey, México',
     languages: 'Inglés y Español (Bilingüe)',
     email: 'germanparra321@gmail.com',
     phone: '+1 (520) 313-8639',
@@ -479,7 +482,10 @@ export const FALLBACK_CATALOG_ES = {
       { label: 'Sistemas Empresariales', value: 'Visa (Integración M&A y Analítica L5)' },
       { label: 'Educación', value: 'B.S. Ciencias de la Computación, Univ. of Notre Dame' },
       { label: 'Trayectoria Técnica', value: 'IBM · Ombre (Shopify) · Bloomberg Fellow' },
-      { label: 'Mercados e Idiomas', value: 'Austin, TX · Inglés y Español fluidos' },
+      {
+        label: 'Mercados e Idiomas',
+        value: 'Austin, TX y Monterrey, MX · Inglés y Español fluidos',
+      },
     ],
     testimonials: [
       {
@@ -521,7 +527,7 @@ export const FALLBACK_CATALOG_ES = {
     {
       question: '¿Pueden gestionar campañas tanto en inglés como en español?',
       answer:
-        'Sí. Soy bilingüe nativo en inglés y español y redacto anuncios y landing pages naturales y culturalmente acertados para ambas audiencias—especialmente valioso en Texas y el suroeste de EE. UU.',
+        'Sí. Soy bilingüe nativo en inglés y español y redacto anuncios y landing pages naturales y culturalmente acertados para ambas audiencias—especialmente valioso en Texas, Monterrey y mercados transfronterizos.',
     },
     {
       question: '¿Qué tan rápido podemos lanzar un sitio web o campaña nueva?',
