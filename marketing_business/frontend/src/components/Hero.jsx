@@ -1,14 +1,20 @@
 import React from 'react';
-import { ArrowRight, Check, Globe, BarChart3, Megaphone, Code2 } from 'lucide-react';
+import { ArrowRight, Check, Code2, Megaphone, SearchCheck } from 'lucide-react';
 
-const CAPABILITY_ICONS = {
+const OFFER_ICONS = {
   web: Code2,
   ads: Megaphone,
-  attribution: BarChart3,
-  bilingual: Globe,
+  audit: SearchCheck,
 };
 
-export default function Hero({ copy, onRequestAudit }) {
+export default function Hero({
+  copy,
+  currency = 'USD',
+  onRequestAudit,
+  onSelectOffer,
+}) {
+  const isMxn = currency === 'MXN';
+
   return (
     <section id="top" className="pt-14 pb-16 sm:pt-20 sm:pb-24 border-b border-hairline">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -57,7 +63,7 @@ export default function Hero({ copy, onRequestAudit }) {
             </div>
           </div>
 
-          {/* Right structured studio overview panel */}
+          {/* Right at-a-glance offer & starting prices panel */}
           <div className="lg:col-span-5">
             <div className="bg-surface border border-hairline rounded-2xl p-6 sm:p-7 shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-hairline">
@@ -75,30 +81,44 @@ export default function Hero({ copy, onRequestAudit }) {
               </div>
 
               <ul className="divide-y divide-hairline">
-                {copy.capabilities.map((row) => {
-                  const Icon = CAPABILITY_ICONS[row.id] || Code2;
+                {copy.offers.map((offer) => {
+                  const Icon = OFFER_ICONS[offer.icon] || Code2;
+                  const priceLabel = isMxn ? offer.mxnPrice : offer.usdPrice;
                   return (
-                    <li
-                      key={row.id}
-                      className="py-3.5 first:pt-0 last:pb-0 flex items-start gap-3.5"
-                    >
-                      <div className="p-2 rounded-lg bg-subtle text-accent shrink-0 mt-0.5">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-ink">{row.label}</p>
-                        <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
-                          {row.detail}
-                        </p>
-                      </div>
+                    <li key={offer.id} className="py-3.5 first:pt-0 last:pb-0">
+                      <button
+                        type="button"
+                        onClick={() => onSelectOffer(offer.id, offer.cycle)}
+                        className="w-full text-left flex items-start gap-3.5 group rounded-lg -m-1.5 p-1.5 hover:bg-subtle/70 transition-colors"
+                      >
+                        <div className="p-2 rounded-lg bg-subtle text-accent shrink-0 mt-0.5">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <p className="text-sm font-semibold text-ink group-hover:text-accent transition-colors">
+                              {offer.title}
+                            </p>
+                            <span className="text-xs font-bold text-accent tabular-nums whitespace-nowrap shrink-0">
+                              {priceLabel}
+                            </span>
+                          </div>
+                          <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">
+                            {offer.detail}
+                          </p>
+                        </div>
+                      </button>
                     </li>
                   );
                 })}
               </ul>
 
-              <div className="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-4 text-xs text-ink-muted">
-                <span>{copy.ledBy}</span>
-                <a href="#about" className="font-medium text-accent hover:underline">
+              <div className="mt-6 pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                <span>{copy.idealFor}</span>
+                <a
+                  href="#about"
+                  className="font-medium text-accent hover:underline whitespace-nowrap"
+                >
                   {copy.founderLink}
                 </a>
               </div>

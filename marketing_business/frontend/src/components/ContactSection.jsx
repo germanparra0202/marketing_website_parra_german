@@ -37,6 +37,7 @@ export default function ContactSection({
     website: '',
     preferred_language: lang === 'es' ? 'Español' : 'English',
     message: '',
+    honeypot: '',
   });
   const [fieldInvalid, setFieldInvalid] = useState({
     name: false,
@@ -66,8 +67,8 @@ export default function ContactSection({
       userTouchedPrefLangRef.current = true;
     }
     setForm((prev) => ({ ...prev, [name]: value }));
-    if (name in fieldInvalid) {
-      setFieldInvalid((prev) => ({ ...prev, [name]: !e.target.validity.valid }));
+    if (name in fieldInvalid && fieldInvalid[name] && e.target.validity.valid) {
+      setFieldInvalid((prev) => ({ ...prev, [name]: false }));
     }
   };
 
@@ -139,6 +140,7 @@ export default function ContactSection({
         website: '',
         preferred_language: lang === 'es' ? 'Español' : 'English',
         message: '',
+        honeypot: '',
       });
       setFieldInvalid({ name: false, email: false, message: false });
     } catch (err) {
@@ -231,6 +233,22 @@ export default function ContactSection({
                 <span>GitHub</span>
               </a>
             </div>
+
+            <div className="mt-8 pt-6 border-t border-hairline">
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-3">
+                {copy.nextStepsTitle}
+              </p>
+              <ol className="space-y-2 text-xs text-ink-muted">
+                {copy.nextSteps.map((step, idx) => (
+                  <li key={step} className="flex items-start gap-2.5 leading-relaxed">
+                    <span className="font-display font-bold text-accent tabular-nums shrink-0">
+                      0{idx + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
 
           {/* Right inquiry form */}
@@ -265,7 +283,25 @@ export default function ContactSection({
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <form
+                  action="/api/inquiries"
+                  method="POST"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="space-y-5"
+                >
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="inquiry-hp">Leave this field empty</label>
+                    <input
+                      id="inquiry-hp"
+                      name="honeypot"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={form.honeypot}
+                      onChange={handleFieldChange}
+                    />
+                  </div>
                   {status === 'error' && (
                     <div
                       role="alert"
@@ -297,7 +333,7 @@ export default function ContactSection({
                         aria-invalid={fieldInvalid.name ? 'true' : 'false'}
                         aria-describedby={fieldInvalid.name ? 'name-error' : undefined}
                         placeholder={copy.namePlaceholder}
-                        className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+                        className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                       <span
                         id="name-error"
@@ -320,6 +356,10 @@ export default function ContactSection({
                         id="inquiry-email"
                         name="email"
                         type="email"
+                        inputMode="email"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         required
                         autoComplete="email"
                         value={form.email}
@@ -328,7 +368,7 @@ export default function ContactSection({
                         aria-invalid={fieldInvalid.email ? 'true' : 'false'}
                         aria-describedby={fieldInvalid.email ? 'email-error' : undefined}
                         placeholder={copy.workEmailPlaceholder}
-                        className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+                        className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                       <span
                         id="email-error"
@@ -357,7 +397,7 @@ export default function ContactSection({
                         value={form.company}
                         onChange={handleFieldChange}
                         placeholder={copy.companyPlaceholder}
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                     </div>
 
@@ -372,10 +412,14 @@ export default function ContactSection({
                         id="inquiry-website"
                         name="website"
                         type="text"
+                        inputMode="url"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
                         value={form.website}
                         onChange={handleFieldChange}
                         placeholder={copy.websitePlaceholder}
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none"
                       />
                     </div>
                   </div>
@@ -403,7 +447,7 @@ export default function ContactSection({
                               onBillingChange('monthly');
                             }
                           }}
-                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
+                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                         >
                           <optgroup label={copy.retainersGroup}>
                             {tiers.map((t) => {
@@ -448,7 +492,7 @@ export default function ContactSection({
                           name="monthly_ad_budget"
                           value={budgetIndex}
                           onChange={(e) => setBudgetIndex(Number(e.target.value))}
-                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
+                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                         >
                           {activeBudgetOptions.map((opt, idx) => (
                             <option key={opt.value} value={idx}>
@@ -509,7 +553,7 @@ export default function ContactSection({
                           name="preferred_language"
                           value={form.preferred_language}
                           onChange={handleFieldChange}
-                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
+                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                         >
                           {copy.languageOptions.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -536,7 +580,7 @@ export default function ContactSection({
                           id="inquiry-billing"
                           value={billingCycle}
                           onChange={(e) => onBillingChange(e.target.value)}
-                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink focus:border-accent focus:outline-none"
+                          className="appearance-none w-full pl-3.5 pr-10 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                         >
                           <option value="monthly">{copy.cadenceOptions.monthly}</option>
                           <option value="quarterly">
@@ -574,7 +618,7 @@ export default function ContactSection({
                       aria-invalid={fieldInvalid.message ? 'true' : 'false'}
                       aria-describedby={fieldInvalid.message ? 'message-error' : undefined}
                       placeholder={copy.messagePlaceholder}
-                      className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none resize-y"
+                      className="field-input w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base sm:text-sm text-ink placeholder:text-ink-soft/70 focus:border-accent focus:outline-none resize-y"
                     />
                     <span
                       id="message-error"

@@ -214,6 +214,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accent focus:text-on-accent focus:text-sm focus:font-semibold"
+      >
+        {copy.skipToContent}
+      </a>
+
       <Navbar
         brandName={catalog.profile.brand_name}
         copy={copy.navbar}
@@ -222,8 +229,13 @@ export default function App() {
         onToggleTheme={handleToggleTheme}
       />
 
-      <main className="flex-1">
-        <Hero copy={copy.hero} onRequestAudit={handleRequestAudit} />
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        <Hero
+          copy={copy.hero}
+          currency={currency}
+          onRequestAudit={handleRequestAudit}
+          onSelectOffer={handleSelectTier}
+        />
         <Services
           services={catalog.services}
           copy={copy.services}

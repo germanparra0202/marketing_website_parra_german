@@ -1,5 +1,6 @@
 import logging
 import smtplib
+from datetime import datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from fastapi import APIRouter, HTTPException, status
@@ -71,7 +72,17 @@ def _send_inquiry_email(record: dict) -> bool:
 @router.post("", response_model=InquiryResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/", response_model=InquiryResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 async def submit_inquiry(inquiry: InquiryCreate):
-    record = create_inquiry(inquiry.model_dump())
+    if inquiry.honeypot and inquiry.honeypot.strip():
+        logger.info("Ignoring honeypot spam submission from %s", inquiry.email)
+        return InquiryResponse(
+            success=True,
+            reference_code="PD-RECEIVED",
+            message="Inquiry received. German will review your goals and follow up within one business day.",
+            created_at=datetime.now(timezone.utc).isoformat(),
+        )
+
+    payload = inquiry.model_dump(exclude={"honeypot"})
+    record = create_inquiry(payload)
     logger.info(
         "Saved inquiry %s from %s (%s) for tier=%s",
         record["reference_code"],

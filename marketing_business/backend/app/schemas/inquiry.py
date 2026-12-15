@@ -14,6 +14,7 @@ class InquiryCreate(BaseModel):
     preferred_language: Literal["English", "Español", "Bilingual (EN/ES)"] = "English"
     currency: Literal["USD", "MXN"] = "USD"
     message: str = Field(..., min_length=10, max_length=3000)
+    honeypot: Optional[str] = Field(default="", max_length=200)
 
 
 class InquiryResponse(BaseModel):

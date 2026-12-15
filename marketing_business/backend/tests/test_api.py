@@ -28,7 +28,7 @@ def test_health_and_catalog():
         body_es = catalog_es.json()
         assert len(body_es["services"]) == 6
         assert len(body_es["pricing_tiers"]) == 3
-        assert body_es["services"][0]["title"] == "Publicidad en Google y Redes"
+        assert body_es["services"][0]["title"] == "Sitios Web de Alta Conversión"
         assert body_es["pricing_tiers"][1]["name"] == "Crecimiento"
         assert body_es["geo"] == {"country": "MX", "is_mexico": True}
         assert body_es["pricing_tiers"][0]["mxn_monthly_price"] == 10000
@@ -178,3 +178,38 @@ def test_inquiry_dispatches_smtp_email(tmp_path: Path, monkeypatch):
     )
     assert parsed["Reply-To"] == "alex@company.example"
     assert "[Parra Digital] New Inquiry" in decoded_subject
+
+
+def test_inquiry_honeypot_ignores_bots(tmp_path: Path, monkeypatch):
+    import smtplib
+
+    test_db = tmp_path / "honeypot.db"
+    monkeypatch.setattr(settings, "DATABASE_PATH", test_db)
+    monkeypatch.setattr(settings, "SMTP_USER", "sender@example.com")
+    monkeypatch.setattr(settings, "SMTP_PASSWORD", "app-password")
+    init_db(test_db)
+
+    smtp_called = False
+
+    def fail_smtp(*args, **kwargs):
+        nonlocal smtp_called
+        smtp_called = True
+        raise AssertionError("SMTP should not be invoked for honeypot submissions")
+
+    monkeypatch.setattr(smtplib, "SMTP", fail_smtp)
+
+    payload = {
+        "name": "Spam Bot",
+        "email": "bot@spam.example",
+        "message": "Buy cheap backlinks today from our automated script.",
+        "honeypot": "http://spam.example",
+    }
+
+    with TestClient(app) as client:
+        res = client.post("/api/inquiries", json=payload)
+        assert res.status_code == 201
+        assert res.json()["success"] is True
+        listing = client.get("/api/inquiries")
+        assert listing.json() == {"inquiries": []}
+
+    assert smtp_called is False
